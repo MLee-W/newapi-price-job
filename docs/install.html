@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安装教学 - 分组价格监控后台</title>
+  <style>
+    :root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#647084;--line:#dce3ee;--accent:#0f766e;--accent2:#2563eb;--warn:#b54708;--code:#111827}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7}
+    header{background:linear-gradient(135deg,#10201f,#173c39 52%,#1e4f8f);color:#fff;padding:56px 22px 48px}
+    .wrap{max-width:1080px;margin:0 auto}.hero{display:grid;gap:18px}.eyebrow{color:#b7ede7;font-weight:700;font-size:14px}
+    h1{font-size:42px;line-height:1.15;margin:0} .lead{font-size:18px;color:#e4f5f3;max-width:820px;margin:0}
+    .notice{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:8px;padding:14px 16px;margin-top:18px}
+    nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+    nav .wrap{display:flex;gap:10px;overflow:auto;padding:10px 18px} nav a{white-space:nowrap;color:#334155;text-decoration:none;padding:8px 10px;border-radius:6px;font-weight:650;font-size:14px} nav a:hover{background:#e8f3f1;color:var(--accent)}
+    main{max-width:1080px;margin:28px auto 64px;padding:0 18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+    section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;margin:18px 0} h2{font-size:25px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:10px} h3{font-size:18px;margin:24px 0 8px}
+    p{margin:8px 0}.muted{color:var(--muted)} a{color:var(--accent2)} code{background:#edf2f7;border:1px solid #d8e0eb;border-radius:5px;padding:2px 5px}
+    pre{background:var(--code);color:#e5e7eb;border-radius:8px;padding:15px;overflow:auto;line-height:1.55} pre code{background:transparent;border:0;padding:0;color:inherit}
+    ul,ol{padding-left:22px}.pill{display:inline-flex;background:#e6f4f1;color:#0b5d57;border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+    table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#f1f5f9}
+    footer{color:var(--muted);text-align:center;padding:36px 18px}@media(max-width:780px){h1{font-size:32px}.grid{grid-template-columns:1fr}section{padding:18px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <div class="eyebrow">QuantumNous/new-api 小协助工具</div>
+      <h1>分组价格监控后台安装教学</h1>
+      <p class="lead">从本地 Python 到 Docker Compose 的完整部署说明，包含首次管理员初始化、自定义端口、数据备份和常见问题。</p>
+      <div class="notice">本项目仅针对开源项目 <a href="https://github.com/QuantumNous/new-api" style="color:#7c2d12;font-weight:700">QuantumNous/new-api</a>。监控上游和本地端都必须由该项目搭建。本项目仅用于学习交流。</div>
+    </div>
+  </header>
+  <nav><div class="wrap">
+    <a href="#requirements">前提</a><a href="#python">Python 部署</a><a href="#env">环境变量</a><a href="#compose">Docker Compose</a><a href="#docker">Docker</a><a href="#proxy">反代</a><a href="#backup">备份升级</a><a href="#faq">FAQ</a>
+  </div></nav>
+  <main>
+    <div class="grid">
+      <div class="card"><span class="pill">无默认密码</span><p>首次打开网页会进入初始化向导，必须自行设置管理员账号密码。</p></div>
+      <div class="card"><span class="pill">支持 Docker</span><p>提供 <code>docker-compose.yml</code>，可用环境变量自动初始化管理员。</p></div>
+      <div class="card"><span class="pill">自定义端口</span><p>支持 <code>--port</code>、<code>PORT</code> 和 Compose 的 <code>WEB_PORT</code>。</p></div>
+    </div>
+
+    <section id="requirements">
+      <h2>前提与声明</h2>
+      <ul>
+        <li>上游平台必须是 <code>QuantumNous/new-api</code>。</li>
+        <li>本地平台必须是 <code>QuantumNous/new-api</code>。</li>
+        <li>你必须拥有上游分组接口读取权限，以及本地 <code>GroupRatio</code>、可选 <code>Notice</code> 的管理权限。</li>
+        <li>本项目不是官方项目，不提供账号、密钥、额度或商业服务。</li>
+        <li>请确保使用行为符合相关法律法规、服务条款和开源协议。</li>
+      </ul>
+    </section>
+
+    <section id="python">
+      <h2>本地 Python 部署</h2>
+      <h3>1. 检查 Python</h3>
+      <pre><code>python --version</code></pre>
+      <p>推荐 Python 3.10 或更高版本。本项目没有第三方 Python 依赖。</p>
+      <h3>2. 启动</h3>
+      <pre><code>python app.py</code></pre>
+      <p>默认访问 <code>http://127.0.0.1:8000</code>。</p>
+      <h3>3. 指定端口</h3>
+      <pre><code>python app.py --port 9000</code></pre>
+      <p>Windows PowerShell：</p>
+      <pre><code>$env:PORT="9000"
+python .\app.py</code></pre>
+      <h3>4. 首次初始化</h3>
+      <p>首次部署没有默认账号密码。打开页面后填写管理员账号、密码和确认密码即可。</p>
+    </section>
+
+    <section id="env">
+      <h2>使用 .env</h2>
+      <pre><code>cp .env.example .env</code></pre>
+      <table>
+        <tr><th>变量</th><th>说明</th></tr>
+        <tr><td><code>HOST</code></td><td>监听地址，本地可用 <code>127.0.0.1</code>，服务器/Docker 常用 <code>0.0.0.0</code></td></tr>
+        <tr><td><code>PORT</code></td><td>程序监听端口</td></tr>
+        <tr><td><code>WEB_PORT</code></td><td>Docker Compose 宿主机映射端口</td></tr>
+        <tr><td><code>ADMIN_USER</code></td><td>可选，填写后用于自动初始化管理员</td></tr>
+        <tr><td><code>ADMIN_PASSWORD</code></td><td>可选，填写后用于自动初始化管理员</td></tr>
+        <tr><td><code>DATA_DIR</code></td><td>SQLite 数据目录</td></tr>
+      </table>
+    </section>
+
+    <section id="compose">
+      <h2>Docker Compose 一键部署</h2>
+      <h3>默认部署</h3>
+      <pre><code>docker compose up -d --build</code></pre>
+      <p>访问 <code>http://服务器IP:8000</code>。</p>
+      <h3>自定义宿主机端口</h3>
+      <pre><code>WEB_PORT=9000 docker compose up -d --build</code></pre>
+      <h3>无人值守初始化管理员</h3>
+      <pre><code>ADMIN_USER=admin ADMIN_PASSWORD='your-strong-password' WEB_PORT=9000 docker compose up -d --build</code></pre>
+      <h3>查看日志与停止</h3>
+      <pre><code>docker compose logs -f
+docker compose down</code></pre>
+    </section>
+
+    <section id="docker">
+      <h2>普通 Docker 部署</h2>
+      <pre><code>docker build -t newapi-price-monitor .
+docker run -d --name newapi-price-monitor \
+  -p 9000:8000 \
+  -v newapi-price-monitor-data:/app/data \
+  -e ADMIN_USER=admin \
+  -e ADMIN_PASSWORD='your-strong-password' \
+  newapi-price-monitor</code></pre>
+      <p>访问 <code>http://服务器IP:9000</code>。</p>
+    </section>
+
+    <section id="proxy">
+      <h2>反向代理建议</h2>
+      <p>生产环境建议使用 HTTPS 反向代理，并限制后台访问来源。</p>
+      <pre><code>server {
+    listen 80;
+    server_name monitor.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+    </section>
+
+    <section id="backup">
+      <h2>备份与升级</h2>
+      <p>默认数据库为 <code>data/monitor.db</code>。Docker Compose 使用 volume <code>ratio-monitor-data</code> 保存数据。</p>
+      <p>升级 Docker Compose：</p>
+      <pre><code>docker compose down
+docker compose up -d --build</code></pre>
+      <p>程序启动时会自动执行数据库迁移。</p>
+    </section>
+
+    <section id="faq">
+      <h2>常见问题</h2>
+      <h3>为什么没有默认账号密码？</h3>
+      <p>为了避免部署后暴露默认密码，首次访问必须初始化管理员。Docker 可用 <code>ADMIN_USER</code> 和 <code>ADMIN_PASSWORD</code> 自动初始化。</p>
+      <h3>为什么不能监控其他系统？</h3>
+      <p>本工具只适配 <code>QuantumNous/new-api</code> 的接口结构，其他系统可能不兼容。</p>
+      <h3>忘记密码怎么办？</h3>
+      <p>如果还能登录，可在设置页修改。完全无法登录时，需要手动处理 SQLite 数据库或备份后重建。</p>
+    </section>
+  </main>
+  <footer>仅用于学习交流 · 面向 QuantumNous/new-api 的协助工具</footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用教学 - 分组价格监控后台</title>
+  <style>
+    :root{--bg:#f6f7f9;--panel:#fff;--text:#172033;--muted:#667085;--line:#d8dee8;--accent:#0f766e;--blue:#2563eb;--code:#101828}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.72}
+    header{background:#12201f;color:white;padding:52px 22px}.wrap{max-width:1120px;margin:0 auto}h1{font-size:42px;margin:0 0 12px}.lead{max-width:850px;color:#d9efec;font-size:18px;margin:0}
+    .banner{margin-top:18px;background:#e6f4f1;color:#0b5d57;border:1px solid #b7ddd7;border-radius:8px;padding:14px 16px;font-weight:650}
+    nav{position:sticky;top:0;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);z-index:4}nav .wrap{display:flex;gap:8px;overflow:auto;padding:10px 18px}nav a{text-decoration:none;color:#344054;padding:8px 10px;border-radius:6px;white-space:nowrap;font-weight:650;font-size:14px}nav a:hover{background:#e6f4f1;color:var(--accent)}
+    main{max-width:1120px;margin:28px auto 64px;padding:0 18px}.layout{display:grid;grid-template-columns:280px 1fr;gap:18px}.side{position:sticky;top:64px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}.side a{display:block;padding:8px 9px;color:#344054;text-decoration:none;border-radius:6px}.side a:hover{background:#f0f3f6}
+    section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:18px}h2{font-size:25px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}h3{font-size:18px;margin:24px 0 8px}p{margin:8px 0}.muted{color:var(--muted)}
+    code{background:#eef2f6;border:1px solid #d8e0eb;border-radius:5px;padding:2px 5px}pre{background:var(--code);color:#e7edf5;border-radius:8px;padding:15px;overflow:auto;line-height:1.55}pre code{background:transparent;border:0;color:inherit;padding:0}
+    table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left}th{background:#f1f5f9}.tag{display:inline-flex;border-radius:999px;background:#e6f4f1;color:#0b5d57;font-weight:700;padding:3px 9px;font-size:13px}.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:8px;padding:12px 14px}
+    .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.flow div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center;font-weight:700}
+    footer{text-align:center;color:var(--muted);padding:32px}@media(max-width:900px){h1{font-size:32px}.layout{grid-template-columns:1fr}.side{position:static}.flow{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <span class="tag">QuantumNous/new-api 专用</span>
+    <h1>分组价格监控后台使用教学</h1>
+    <p class="lead">逐项说明平台、规则、公告变量、邮件提醒、手动执行、定时任务和日志排查。</p>
+    <div class="banner">本项目仅用于学习交流；上游和本地端都必须是 <a href="https://github.com/QuantumNous/new-api">QuantumNous/new-api</a> 搭建的平台。</div>
+  </div></header>
+  <nav><div class="wrap">
+    <a href="#overview">概览</a><a href="#platform">平台</a><a href="#rules">规则</a><a href="#notice">公告</a><a href="#settings">设置</a><a href="#logs">日志</a><a href="#workflow">流程</a>
+  </div></nav>
+  <main class="layout">
+    <aside class="side">
+      <a href="#statement">项目声明</a>
+      <a href="#overview">基本工作流</a>
+      <a href="#dashboard">概览页</a>
+      <a href="#platform">平台配置</a>
+      <a href="#rules">规则配置</a>
+      <a href="#notice">Notice 公告</a>
+      <a href="#settings">设置页</a>
+      <a href="#logs">日志页</a>
+      <a href="#workflow">推荐流程</a>
+      <a href="#security">安全建议</a>
+    </aside>
+    <div>
+      <section id="statement">
+        <h2>项目声明</h2>
+        <div class="warn">本工具不是 QuantumNous/new-api 官方项目，不提供任何账号、密钥、额度或商业服务。请确保你拥有平台管理权限，并仅用于学习交流。</div>
+        <ul>
+          <li>上游平台必须是 <code>QuantumNous/new-api</code>。</li>
+          <li>本地平台必须是 <code>QuantumNous/new-api</code>。</li>
+          <li>工具会读取上游分组倍率，并写入本地 <code>GroupRatio</code>，可选写入 <code>Notice</code>。</li>
+        </ul>
+      </section>
+
+      <section id="overview">
+        <h2>基本工作流</h2>
+        <div class="flow">
+          <div>读取上游</div><div>计算倍率</div><div>写 GroupRatio</div><div>写 Notice</div><div>记录日志</div>
+        </div>
+        <pre><code>上游 codex = 0.12
+规则加价 = 0.30
+步进 = 0.05
+取整 = 向上取整
+本地 codex-低价渠道 = 0.45</code></pre>
+      </section>
+
+      <section id="dashboard">
+        <h2>概览页</h2>
+        <p>概览页显示平台数量、启用规则、定时任务状态、最近一次运行和事件。</p>
+        <h3>执行并同步</h3>
+        <p>会真实请求接口并写回本地平台。执行时页面显示 loading 动画。</p>
+        <h3>预演</h3>
+        <p>只计算，不写回。新增规则后建议先预演。</p>
+      </section>
+
+      <section id="platform">
+        <h2>平台配置</h2>
+        <table>
+          <tr><th>字段</th><th>说明</th></tr>
+          <tr><td>名称</td><td>后台展示名，例如 <code>模方上游</code>、<code>本地平台</code></td></tr>
+          <tr><td>状态</td><td>滑块按钮可快捷启停；停用后关联规则无法执行</td></tr>
+          <tr><td>分组接口 URL</td><td>上游倍率接口，例如 <code>https://域名/api/user/self/groups</code></td></tr>
+          <tr><td>配置接口 URL</td><td>本地配置接口，例如 <code>https://域名/api/option/</code></td></tr>
+          <tr><td>配置项 Key</td><td>默认 <code>GroupRatio</code></td></tr>
+          <tr><td>Token 模式</td><td><code>Bearer token</code>、<code>原始 token</code> 或 <code>不发送</code></td></tr>
+          <tr><td>用户 Header</td><td>默认 <code>New-Api-User</code></td></tr>
+        </table>
+      </section>
+
+      <section id="rules">
+        <h2>规则配置</h2>
+        <p>规则决定从哪个上游分组读取倍率，写入哪个本地分组，以及如何计算。</p>
+        <table>
+          <tr><th>字段</th><th>说明</th></tr>
+          <tr><td>上游平台/分组</td><td>选择平台并填写上游返回的分组名，如 <code>codex</code></td></tr>
+          <tr><td>目标平台/分组</td><td>选择本地平台并填写本地分组，如 <code>codex-低价渠道</code></td></tr>
+          <tr><td>加价倍率</td><td>在上游倍率基础上增加的值，如 <code>0.30</code></td></tr>
+          <tr><td>步进</td><td>倍率对齐步进，如 <code>0.05</code></td></tr>
+          <tr><td>取整方式</td><td>向上取整、四舍五入、向下取整</td></tr>
+        </table>
+        <pre><code>ceil((上游倍率 + 加价倍率) / 步进) * 步进</code></pre>
+      </section>
+
+      <section id="notice">
+        <h2>Notice 公告同步</h2>
+        <p>启用后会通过目标平台配置接口写入 <code>Notice</code>。</p>
+        <pre><code>{
+  "key": "Notice",
+  "value": "公告内容"
+}</code></pre>
+        <h3>处理方式</h3>
+        <ul>
+          <li>加在原公告开头：不重复插入相同开头。</li>
+          <li>加在原公告末尾：不重复插入相同末尾。</li>
+          <li>完整替换原公告：直接覆盖。</li>
+        </ul>
+        <h3>变量</h3>
+        <table>
+          <tr><th>变量</th><th>含义</th></tr>
+          <tr><td><code>{target_ratio}</code></td><td>当前规则目标倍率</td></tr>
+          <tr><td><code>{upstream_ratio}</code></td><td>当前规则上游倍率</td></tr>
+          <tr><td><code>{target_group}</code></td><td>当前目标分组名</td></tr>
+          <tr><td><code>{ratio:目标分组名}</code></td><td>引用某个目标分组的最新倍率</td></tr>
+          <tr><td><code>{upstream:上游分组名}</code></td><td>引用某个上游分组的最新倍率</td></tr>
+        </table>
+        <pre><code>新用户注册免费领取 5$额度。
+当前低价渠道：{ratio:codex-低价渠道}
+当前稳定渠道：{ratio:codex-稳定渠道}
+注册后联系客服领取：xykj_110</code></pre>
+      </section>
+
+      <section id="settings">
+        <h2>设置页</h2>
+        <h3>定时任务</h3>
+        <p>开启后按间隔自动执行。建议不要设置过短，常用 <code>300</code> 秒。</p>
+        <h3>邮件提醒</h3>
+        <p>支持 SMTP。只有检测到变化时发送邮件；发送失败只记录日志，不影响倍率同步成功状态。</p>
+        <h3>账号安全</h3>
+        <p>可修改管理员用户名和密码。密码留空表示不修改。</p>
+      </section>
+
+      <section id="logs">
+        <h2>日志页</h2>
+        <p>每次执行都会记录状态、模式、摘要和详细过程。接口失败、邮件失败、规则配置错误都可以在这里排查。</p>
+      </section>
+
+      <section id="workflow">
+        <h2>推荐流程</h2>
+        <ol>
+          <li>完成管理员初始化。</li>
+          <li>配置上游平台和本地平台。</li>
+          <li>配置规则。</li>
+          <li>先点击“预演”。</li>
+          <li>确认日志中的倍率无误。</li>
+          <li>再点击“执行并同步”。</li>
+          <li>确认稳定后开启定时任务和邮件提醒。</li>
+        </ol>
+      </section>
+
+      <section id="security">
+        <h2>安全建议</h2>
+        <ul>
+          <li>不要公开后台端口。</li>
+          <li>生产环境使用 HTTPS 反向代理。</li>
+          <li>管理员密码至少 8 位。</li>
+          <li>妥善保管 Token 和 SMTP 授权码。</li>
+          <li>定期备份 <code>data/monitor.db</code>。</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer>仅用于学习交流 · 面向 QuantumNous/new-api 的协助工具</footer>
+</body>
+</html>

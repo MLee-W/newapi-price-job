@@ -1,0 +1,22 @@
+services:
+  ratio-monitor:
+    build: .
+    container_name: ratio-monitor
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8000}:${PORT:-8000}"
+    environment:
+      HOST: 0.0.0.0
+      PORT: ${PORT:-8000}
+      DATA_DIR: /app/data
+      ADMIN_USER: ${ADMIN_USER:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SECRET_KEY: ${SECRET_KEY:-}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-1}
+      INTERVAL_SECONDS: ${INTERVAL_SECONDS:-300}
+      MAIL_ENABLED: ${MAIL_ENABLED:-1}
+    volumes:
+      - ratio-monitor-data:/app/data
+
+volumes:
+  ratio-monitor-data:
